@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Quiz: {{ q.topic.name }}{% endblock %}
+{% block main %}
+<header class="top"><div><h1>{{ q.topic.name }}</h1><p>{{ q.items | length }} questions. {{ "Written by Gemini for your level, so check anything that looks wrong." if q.source == "gemini" else "From the saved question set." }}</p></div><a class="btn" href="/practice">{{ icon("arrow-left") }} Practice</a></header>
+{% if q.score is not none %}<section class="sheet empty"><h2>You scored {{ (q.score*100)|round|int }}%</h2><p class="soft">This quiz is already marked.</p><button class="btn main" data-again="{{ q.topic_id }}">Take another</button></section>
+{% else %}<section class="quiz" data-id="{{ q.id }}" data-topic="{{ q.topic.name }}" data-topic-id="{{ q.topic_id }}"></section>
+<script type="application/json" id="items">{{ items | tojson }}</script>{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/quiz.js"></script>{% endblock %}

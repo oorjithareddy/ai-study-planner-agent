@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Progress{% endblock %}
+{% block main %}
+<header class="top"><div><h1>{% if total %}You finished {{ done }} of {{ total }} sessions{% else %}No sessions yet{% endif %}</h1><p>{{ length(hours) }} of study in the last four weeks{% if streak > 1 %}, with {{ streak }} days in a row{% endif %}.</p></div></header>
+<div class="charts">
+  <section class="sheet wide"><h2>Will you be ready?</h2><p class="soft">Readiness is how much of each subject you should still remember. The forecast assumes you follow the plan.</p><div class="chart" data-chart="ready"></div></section>
+  <section class="sheet"><h2>Minutes a day</h2><div class="legend"><span><i style="background:var(--pen)"></i>Done</span><span><i class="miss-key"></i>Missed</span></div><div class="chart" data-chart="daily"></div>
+    <details class="data"><summary>Show as a table</summary><table><thead><tr><th>Day</th><th class="n">Done</th><th class="n">Missed</th></tr></thead><tbody>{% for d in daily %}<tr><td>{{ d.label }}</td><td class="n">{{ d.done }}</td><td class="n">{{ d.missed }}</td></tr>{% endfor %}</tbody></table></details></section>
+  <section class="sheet"><h2>When sessions happen</h2><p class="soft">Share of planned sessions you finished.</p>
+    <div class="scroll"><table class="heat"><thead><tr><th></th>{% for d in ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] %}<th>{{ d }}</th>{% endfor %}</tr></thead><tbody>
+    {% for h in heat %}<tr><th>{{ h.part | capitalize }}</th>{% for c in h.cells %}{% if c.n %}{% set p = (c.done / c.n * 100) | round | int %}<td style="--p:{{ p }}%" class="{{ 'dark' if p >= 55 }}" title="{{ c.done }} of {{ c.n }} sessions">{{ p }}%</td>{% else %}<td class="nil" aria-label="No sessions"></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+  <section class="sheet"><h2>What you feel against what you score</h2><p class="soft">A quiz score well below your own rating is a topic to recheck.</p>
+    {% if calibration %}<div class="chart" data-chart="calibration"></div>{% else %}<p class="soft" style="margin-top:14px">Rate a session and take a quiz on the same topic to see this.</p>{% endif %}</section>
+  <section class="sheet"><h2>Weakest topics</h2><ul class="list">{% for t in weak %}<li class="line c-{{ t.subject.color }}"><span class="swatch"></span><a href="/subjects/{{ t.subject_id }}">{{ t.name }}</a><span class="num">{{ (t.mastery*100)|round|int }}%</span></li>{% endfor %}</ul></section>
+</div>
+<script type="application/json" id="data">{{ {"daily":daily,"exams":exams,"calibration":calibration} | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/progress.js"></script>{% endblock %}

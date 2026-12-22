@@ -1,0 +1,28 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: study_planner
+          MYSQL_USER: planner
+          MYSQL_PASSWORD: planner
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -uplanner -pplanner" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests on SQLite
+        run: python -m pytest -q
+      - name: Tests on MySQL
+        run: python -m pytest -q tests/test_app.py tests/test_agent.py
+        env:
+          TEST_DATABASE_URL: mysql+pymysql://planner:planner@127.0.0.1:3306/study_planner?charset=utf8mb4

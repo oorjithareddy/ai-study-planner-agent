@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Lab{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Does replanning help?</h1><p>A test with simulated students, not real ones. Each has hidden habits: a real pace, hours they skip, long sessions they give up on, and days lost. Every method faces the same student and the same luck.</p></div>
+  <form class="row" data-lab><label class="sr" for="n">Students</label><select id="n" style="width:auto"><option value="20">20 students</option><option value="40" selected>40 students</option><option value="60">60 students</option></select><button class="btn main">{{ icon("play") }} Run again</button></form></header>
+<div class="lab"></div>
+<details class="data"><summary>How the test works and its limits</summary><div class="stack" style="max-width:75ch;padding-top:8px;font-size:16px">
+  <p>Work done is the share of required study minutes finished before the exams. Readiness is how much of the syllabus is still remembered on exam day, weighted by subject.</p>
+  <p>The students forget along the same curve the planner uses to time reviews, and the two simple methods never review. That makes readiness a friendly test for the agent. Work done is the stricter one.</p>
+  <p>Gemini plays no part in this test. It measures the scheduling and memory code only. Real students would behave in ways this model does not cover.</p></div></details>
+<script type="application/json" id="results">{{ results | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/lab.js"></script>{% endblock %}

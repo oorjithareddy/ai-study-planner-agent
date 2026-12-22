@@ -1,0 +1,19 @@
+# Only the database runs in Docker. The app runs with "python run.py".
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: study_planner
+      MYSQL_USER: planner
+      MYSQL_PASSWORD: planner
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uplanner", "-pplanner"]
+      interval: 5s
+      retries: 20
+volumes:
+  mysql:

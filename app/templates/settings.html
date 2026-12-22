@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Settings</h1></div></header>
+<form class="settings" data-form>
+  <section class="sheet stack"><h2>Planning</h2>
+    <label>Your name<input type="text" name="name" value="{{ me.name }}" maxlength="80"></label>
+    <fieldset class="pick"><legend>When the agent makes a new plan</legend><label><input type="radio" name="replan_mode" value="ask" {{ "checked" if me.replan_mode == "ask" }}><span>Ask me first</span></label><label><input type="radio" name="replan_mode" value="auto" {{ "checked" if me.replan_mode == "auto" }}><span>Use it straight away</span></label></fieldset>
+    <label>Longest session: <output>{{ me.max_block }} min</output><input type="range" name="max_block" min="20" max="120" step="5" value="{{ me.max_block }}"></label>
+    <label>Free time to fill: <output>{{ (me.load*100)|round|int }}%</output><input type="range" name="load" min="40" max="100" step="5" value="{{ (me.load*100)|round|int }}"></label>
+    <p class="soft small">The rest is kept as slack for days that go wrong. If time is tight, the agent uses it.</p></section>
+  <section class="sheet stack"><h2>When you can study</h2><div class="hours"></div></section>
+  <div class="row"><button class="btn main">Save settings</button></div>
+</form>
+<div class="settings" style="margin-top:28px">
+  <section class="sheet stack"><h2>Connections</h2>
+    <p>{% if ai_on %}Gemini is connected and using {{ model }}.{% else %}Gemini is not connected. Put <code>GEMINI_API_KEY</code> in the <code>.env</code> file and restart the app. You can get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.{% endif %}</p>
+    <p>Data is stored in {{ database }}{% if database == "SQLite" %}. Set <code>DATABASE_URL</code> in <code>.env</code> to use MySQL{% endif %}.</p>
+    <p class="soft small">With Gemini connected, your topics, notes to the coach and memories are sent to Google when the agent runs. Google may use free-tier data to improve its products.</p></section>
+  <section class="sheet stack"><h2>Your data</h2><div class="row"><a class="btn" href="/calendar.ics">{{ icon("download") }} Export to calendar</a><button class="btn" data-demo>Load the sample semester</button><button class="btn danger" data-clear>{{ icon("trash-2") }} Delete everything</button></div></section>
+</div>
+<script type="application/json" id="hours">{{ hours | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/settings.js"></script>{% endblock %}

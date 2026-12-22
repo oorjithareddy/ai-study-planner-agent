@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import icon, meter %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block main %}
+<header class="top"><div><h1>{{ s.name }}</h1><p>Exam on {{ s.exam_date.day }} {{ s.exam_date.strftime("%B") }}, {{ days }} days away. {{ (now*100)|round|int }}% ready now, {{ (then*100)|round|int }}% if you follow the plan.</p></div>
+  <div class="row"><button class="btn" data-edit-subject='{{ {"id":s.id,"name":s.name,"exam_date":s.exam_date.isoformat(),"weight":s.weight,"color":s.color} | tojson }}'>Edit subject</button>
+    <button class="btn main" data-add-topics="{{ s.id }}" data-name="{{ s.name }}">{{ icon("plus") }} Add topics</button></div></header>
+<div class="units c-{{ s.color }}">
+{% for unit, topics in units.items() %}
+<section><h2>{{ unit }}</h2><ul class="topics">
+  {% for t in topics %}
+  <li class="topic {{ 'fold' if needs_review(t) }}">
+    <div class="topic-main"><h3>{{ t.name }}</h3>
+      <p class="soft small">{{ level(t.mastery) }}{% if needs_review(t) %}, due for review{% endif %}. About {{ length(t.est_minutes) }}, {{ ["very easy","easy","medium","hard","very hard"][t.difficulty-1] }}.{% if t.prereq_id %} Builds on {{ names[t.prereq_id] }}.{% endif %}</p></div>
+    <div class="topic-meter"><span class="num">{{ (t.mastery*100)|round|int }}%</span><div class="meter"><i style="width:{{ (t.mastery*100)|round }}%"></i></div>
+      <small class="soft">{% if t.id in following %}Next: {{ day_name(following[t.id].day) }}, {{ clock(following[t.id].start) }}{% elif t.mastery >= 0.8 %}Nothing left to do{% else %}Not planned yet{% endif %}</small></div>
+    <div class="row topic-acts"><button class="btn plain" data-quiz="{{ t.id }}">Quiz me</button>
+      <button class="icon-btn" aria-label="Edit {{ t.name }}" data-edit-topic='{{ {"id":t.id,"name":t.name,"est_minutes":t.est_minutes,"difficulty":t.difficulty,"mastery":t.mastery,"prereq_id":t.prereq_id} | tojson }}'>{{ icon("pencil-line") }}</button></div>
+  </li>{% endfor %}</ul></section>
+{% endfor %}
+{% if not s.topics %}<div class="sheet empty"><p>This notebook is empty. Paste a syllabus and the topics fill in.</p></div>{% endif %}
+</div>
+<script type="application/json" id="names">{{ names | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/subjects.js"></script>{% endblock %}

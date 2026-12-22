@@ -1,0 +1,53 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}Study planner{% endblock %} · Dogear</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 1h10l7 7v15H4z' fill='%232536c7'/%3E%3Cpath d='M14 1l7 7h-7z' fill='%23ffe45c'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="stylesheet" href="{{ url_for("static", filename="css/pages.css") }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% include "_icons.svg" %}
+<a class="skip" href="#main">Skip to content</a>
+{% set icons = {"today":"calendar-check","plan":"calendar-range","subjects":"library","practice":"pencil-line","coach":"message-circle","memory":"brain","agent":"workflow","progress":"chart-line","lab":"flask-conical","settings":"settings"} %}
+{% if me and page not in ("setup", "focus") %}
+<div class="shell">
+  <nav class="spine" aria-label="Main">
+    <a class="brand" href="/"><i></i>Dogear</a>
+    <button class="tab" data-palette>{{ icon("search") }} Search <kbd style="margin-left:auto">Ctrl K</kbd></button>
+    {% for group, items in nav %}
+    <h2>{{ group }}</h2>
+    {% for key, label in items %}
+    <a class="tab" href="{{ url_for('pages.' ~ key) }}" {% if page == key %}aria-current="page"{% endif %}>{{ icon(icons[key]) }} {{ label }}</a>
+    {% endfor %}{% endfor %}
+    <div class="foot">
+      <a class="tab" href="/settings" {% if page == "settings" %}aria-current="page"{% endif %}>{{ icon("settings") }} Settings</a>
+      <button class="tab" data-theme-toggle>{{ icon("moon") }} <span>Dark mode</span></button>
+      <p class="ai-state">{% if ai_on %}Using {{ model }}{% else %}Running on built-in rules. Add a Gemini key for full answers.{% endif %}</p>
+    </div>
+  </nav>
+  <main id="main">
+    {% if waiting and page != "coach" %}
+    <div class="offer"><span><b>A new plan is waiting.</b> {% if week_changes %}{{ week_changes }} session{{ "s" if week_changes != 1 }} in the next 7 days would change.{% else %}Only sessions after the next 7 days would change.{% endif %}</span>
+      <button class="btn" data-review="{{ waiting.id }}">Review changes</button></div>
+    {% endif %}
+    {% block main %}{% endblock %}
+  </main>
+</div>
+<nav class="tabs-m" aria-label="Main">
+  {% for key, label in [("today","Today"),("plan","Plan"),("coach","Coach"),("practice","Practice")] %}
+  <a href="{{ url_for('pages.' ~ key) }}" {% if page == key %}aria-current="page"{% endif %}>{{ icon(icons[key]) }}{{ label }}</a>
+  {% endfor %}
+  <button data-palette>{{ icon("ellipsis") }}More</button>
+</nav>
+{% else %}{% block bare %}{% endblock %}{% endif %}
+<div class="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

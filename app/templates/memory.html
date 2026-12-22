@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Memory{% endblock %}
+{% block main %}
+{% macro item(m) %}<li class="mem {{ 'pinned' if m.pinned }}" data-id="{{ m.id }}">
+  <p class="{{ 'hand' if m.source == 'you' }}">{{ m.text }}</p>
+  <small class="soft">{% if m.evidence %}{{ m.evidence }}. {% endif %}{% if m.effect %}{% if m.uses %}Used in {{ m.uses }} plan{{ "s" if m.uses != 1 }}.{% else %}Used from the next plan.{% endif %}{% else %}Used in coach replies only.{% endif %}</small>
+  <div class="mem-acts"><button class="icon-btn" data-pin="{{ 0 if m.pinned else 1 }}" aria-label="{{ 'Unpin' if m.pinned else 'Pin' }}" title="{{ 'Unpin' if m.pinned else 'Pin, so it always counts first' }}" aria-pressed="{{ 'true' if m.pinned else 'false' }}">{{ icon("pin") }}</button>
+    <button class="icon-btn" data-forget aria-label="Forget this" title="Forget this">{{ icon("trash-2") }}</button></div></li>{% endmacro %}
+<header class="top"><div><h1>What the agent remembers</h1><p>These change your timetable. Remove anything that is wrong.</p></div>
+  <button class="btn main" data-add>{{ icon("plus") }} Add a memory</button></header>
+<div class="mems">
+  <section class="sheet"><h2>You told it</h2><ul class="list">{% for m in rows if m.source == "you" %}{{ item(m) }}{% else %}<li class="soft" style="padding:12px 0">Nothing yet. Add a rule here, or tell the coach.</li>{% endfor %}</ul></section>
+  <section class="sheet"><h2>It noticed</h2><ul class="list">{% for m in rows if m.source == "noticed" %}{{ item(m) }}{% else %}<li class="soft" style="padding:12px 0">Nothing yet. Patterns show up after about a week of sessions.</li>{% endfor %}</ul></section>
+</div>
+{% if muted %}<details class="data"><summary>Forgotten patterns ({{ muted | length }})</summary><ul class="list">{% for m in muted %}<li class="line" data-id="{{ m.id }}"><span>{{ m.text }}</span><button class="btn plain" data-restore>Use again</button></li>{% endfor %}</ul></details>{% endif %}
+<script type="application/json" id="subjects">{{ subjects | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/memory.js"></script>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Subjects{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Subjects</h1><p>Open a notebook to see its topics.</p></div>
+  <button class="btn main" data-add-subject>{{ icon("plus") }} Add subject</button></header>
+<div class="shelf">
+  {% for r in rows %}
+  <a class="book c-{{ r.s.color }}" href="/subjects/{{ r.s.id }}">
+    <span class="tape"></span>
+    <span class="label"><b>{{ r.s.name }}</b><span><em>Exam</em> {{ r.s.exam_date.day }} {{ r.s.exam_date.strftime("%b") }}{% if r.days > 0 %}, {{ r.days }} days{% endif %}</span><span><em>Topics</em> {{ r.learned }} of {{ r.s.topics | length }} learned</span></span>
+    <span class="ribbon"><b>{{ (r.now*100)|round|int }}%</b> ready</span>
+    <span class="then">{{ (r.then*100)|round|int }}% by exam day if you follow the plan</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/subjects.js"></script>{% endblock %}

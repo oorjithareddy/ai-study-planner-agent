@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Practice{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Practice</h1><p>Quiz results change your plan. A low score brings a topic back sooner.</p></div></header>
+<div class="two">
+  <section>
+    <h2 style="margin-bottom:12px">Quiz a topic</h2>
+    {% for s in subjects %}
+    <div class="qgroup c-{{ s.color }}"><h3><span class="swatch"></span> {{ s.name }}</h3>
+      <div class="qtopics">{% for t in s.topics %}<button class="qtopic {{ 'fold' if needs_review(t) }}" data-quiz="{{ t.id }}" {% if t.id not in ready %}disabled title="Needs a Gemini key"{% endif %}><b>{{ t.name }}</b><span class="soft small">{{ level(t.mastery) }}</span></button>{% endfor %}</div></div>
+    {% endfor %}
+    {% if not ai_on %}<p class="soft small">Topics in grey have no saved questions. <a href="/settings">Add a Gemini key</a> to write new ones.</p>{% endif %}
+  </section>
+  <aside class="stack side">
+    <section class="deck"><h2>Flashcards</h2>
+      <a class="deck-top" href="/cards"><b>{{ total_due }}</b><span>{{ "card" if total_due == 1 else "cards" }} due today</span></a>
+      <form class="row" data-make><label style="flex:1">Make cards for<select name="topic">{% for s in subjects %}<optgroup label="{{ s.name }}">{% for t in s.topics %}<option value="{{ t.id }}">{{ t.name }}{% if counts.get(t.id) %} ({{ counts[t.id] }}){% endif %}</option>{% endfor %}</optgroup>{% endfor %}</select></label><button class="btn" style="align-self:end">Make cards</button></form>
+      <button class="btn plain" data-own>{{ icon("plus") }} Write my own card</button></section>
+    <section><h2>Past quizzes</h2><ul class="list">{% for q in done %}<li class="line c-{{ q.topic.subject.color }}"><span class="swatch"></span><span>{{ q.topic.name }}</span><b class="num">{{ (q.score*100)|round|int }}%</b></li>{% else %}<li class="soft" style="padding:10px 0">No quizzes yet.</li>{% endfor %}</ul></section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/practice.js"></script>{% endblock %}

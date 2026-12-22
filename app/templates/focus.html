@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}{{ b.topic.name }}{% endblock %}
+{% block bare %}
+<main id="main" class="focus c-{{ b.topic.subject.color }}" data-id="{{ b.id }}" data-minutes="{{ b.minutes }}" data-topic="{{ b.topic.name }}">
+  <header class="row between"><a class="btn plain" href="/">{{ icon("arrow-left") }} Today</a>
+    <button class="btn main" data-finish>Finish session</button></header>
+  <section class="page-lines" aria-hidden="true"></section>
+  <section class="focus-main">
+    <h1>{{ b.topic.name }}</h1>
+    <p>{{ b.topic.subject.name }}{% if b.topic.unit %}, {{ b.topic.unit }}{% endif %}{% if b.kind == "review" %}. Quick review{% endif %}</p>
+    <div class="time num" role="timer" aria-label="Time left">{{ b.minutes }}:00</div>
+    <div class="row"><button class="btn main" data-toggle>{{ icon("play") }} <span>Start</span></button><button class="btn" data-plus>Add 5 minutes</button></div>
+  </section>
+  <aside class="focus-note"><label>Notes<textarea id="note" placeholder="Formulas, doubts, where you stopped"></textarea></label>
+    {% for e in earlier %}<p class="hand">{{ e.note }}</p>{% endfor %}
+    <a href="/coach?ask={{ ('Explain ' ~ b.topic.name ~ ' simply, with one worked example') | urlencode }}" target="_blank">Ask the coach about this topic</a></aside>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/focus.js"></script>{% endblock %}

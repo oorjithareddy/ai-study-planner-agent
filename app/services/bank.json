@@ -1,0 +1,568 @@
+{
+ "Convolution and LTI systems": {
+  "quiz": [
+   {
+    "question": "An LTI system is described completely by which one of these?",
+    "options": [
+     "Its impulse response",
+     "Its input signal",
+     "Its peak output value",
+     "Its sampling frequency"
+    ],
+    "answer": 0,
+    "explanation": "Any input can be written as shifted, scaled impulses, so the response to one impulse fixes the output for every input."
+   },
+   {
+    "question": "x[n] has length 5 and h[n] has length 4. How long is their linear convolution?",
+    "options": [
+     "8 samples",
+     "9 samples",
+     "20 samples",
+     "5 samples"
+    ],
+    "answer": 0,
+    "explanation": "Linear convolution of lengths L and M gives L + M − 1 samples, so 5 + 4 − 1 = 8."
+   },
+   {
+    "question": "When is a continuous-time LTI system BIBO stable?",
+    "options": [
+     "When h(t) is absolutely integrable",
+     "When h(t) is zero for t < 0",
+     "When h(t) is an even function",
+     "When h(t) has a finite peak value"
+    ],
+    "answer": 0,
+    "explanation": "Stability needs the integral of |h(t)| to be finite. Being zero for t < 0 is causality, a separate property."
+   },
+   {
+    "question": "Convolving x(t) with δ(t − 3) gives:",
+    "options": [
+     "x(t − 3)",
+     "x(t + 3)",
+     "x(3)δ(t)",
+     "3x(t)"
+    ],
+    "answer": 0,
+    "explanation": "Convolution with a shifted impulse shifts the signal by the same amount."
+   }
+  ],
+  "cards": [
+   {
+    "front": "What does LTI stand for?",
+    "back": "Linear time-invariant: superposition holds, and a delayed input gives the same output with the same delay."
+   },
+   {
+    "front": "Length of the linear convolution of sequences with L and M samples?",
+    "back": "L + M − 1"
+   },
+   {
+    "front": "Condition for a causal LTI system?",
+    "back": "h(t) = 0 for all t < 0."
+   },
+   {
+    "front": "Impulse response of two LTI systems in cascade?",
+    "back": "The convolution of their impulse responses, h₁ * h₂. The order does not matter."
+   }
+  ]
+ },
+ "Fourier transform": {
+  "quiz": [
+   {
+    "question": "Multiplying two signals in time corresponds to what in frequency?",
+    "options": [
+     "Convolution of their spectra",
+     "Multiplication of their spectra",
+     "Addition of their spectra",
+     "Division of their spectra"
+    ],
+    "answer": 0,
+    "explanation": "Multiplication and convolution are duals: a product in one domain is a convolution in the other, with a scale factor."
+   },
+   {
+    "question": "What happens to a signal's spectrum if the signal is squeezed in time?",
+    "options": [
+     "It spreads out in frequency",
+     "It narrows in frequency",
+     "It shifts to a higher frequency",
+     "It stays exactly the same"
+    ],
+    "answer": 0,
+    "explanation": "By the scaling property, x(at) has a spectrum stretched by a. Short in time means wide in frequency."
+   },
+   {
+    "question": "The Fourier transform of a rectangular pulse is:",
+    "options": [
+     "A sinc function",
+     "Another rectangular pulse",
+     "A Gaussian function",
+     "A single impulse"
+    ],
+    "answer": 0,
+    "explanation": "Integrating the exponential over a finite window gives sin(x)/x, which is a sinc."
+   },
+   {
+    "question": "A time delay changes which part of the spectrum?",
+    "options": [
+     "Only the phase",
+     "Only the magnitude",
+     "Both magnitude and phase",
+     "Neither of them"
+    ],
+    "answer": 0,
+    "explanation": "A delay multiplies the spectrum by e^(−jωt₀). That factor has magnitude 1 and linear phase."
+   }
+  ],
+  "cards": [
+   {
+    "front": "Fourier transform of δ(t)?",
+    "back": "1, a flat spectrum containing every frequency equally."
+   },
+   {
+    "front": "What does Parseval's theorem say?",
+    "back": "The energy of a signal is the same whether computed in time or in frequency."
+   },
+   {
+    "front": "Effect of a time shift t₀ on X(ω)?",
+    "back": "Multiplies it by e^(−jωt₀). The magnitude is unchanged."
+   },
+   {
+    "front": "Spectrum of a real signal: what symmetry?",
+    "back": "Conjugate symmetry: even magnitude and odd phase."
+   }
+  ]
+ },
+ "Sampling theorem": {
+  "quiz": [
+   {
+    "question": "A signal has no content above 4 kHz. What sampling rate must be exceeded to avoid aliasing?",
+    "options": [
+     "8 kHz",
+     "4 kHz",
+     "2 kHz",
+     "16 kHz"
+    ],
+    "answer": 0,
+    "explanation": "The Nyquist rate is twice the highest frequency: 2 × 4 kHz = 8 kHz."
+   },
+   {
+    "question": "A 7 kHz tone is sampled at 10 kHz. At which frequency does it appear?",
+    "options": [
+     "3 kHz",
+     "7 kHz",
+     "5 kHz",
+     "17 kHz"
+    ],
+    "answer": 0,
+    "explanation": "It folds around the sampling rate: |7 − 10| = 3 kHz."
+   },
+   {
+    "question": "Where does an anti-aliasing filter belong?",
+    "options": [
+     "Before the sampler",
+     "After the sampler",
+     "After the DAC",
+     "Inside the digital filter"
+    ],
+    "answer": 0,
+    "explanation": "Once aliasing has happened it cannot be undone, so high frequencies must be removed before sampling."
+   },
+   {
+    "question": "Sampling a signal in time does what to its spectrum?",
+    "options": [
+     "Repeats it at multiples of fs",
+     "Scales it by fs only",
+     "Removes all content above fs",
+     "Shifts it once by fs/2"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying by an impulse train convolves the spectrum with an impulse train, which makes copies at every multiple of fs."
+   }
+  ],
+  "cards": [
+   {
+    "front": "What is the Nyquist rate?",
+    "back": "Twice the highest frequency in the signal. Sample faster than this to avoid aliasing."
+   },
+   {
+    "front": "What is aliasing?",
+    "back": "High frequencies appearing as lower ones because the sampling rate was too low."
+   },
+   {
+    "front": "Ideal reconstruction filter?",
+    "back": "A low-pass filter with cutoff fs/2, whose impulse response is a sinc."
+   }
+  ]
+ },
+ "Interrupts and exceptions": {
+  "quiz": [
+   {
+    "question": "Why should an interrupt service routine be short?",
+    "options": [
+     "It delays other interrupts and the main code",
+     "It uses more flash than normal functions",
+     "It cannot call other functions at all",
+     "It runs at a slower clock speed"
+    ],
+    "answer": 0,
+    "explanation": "While an ISR runs, main code and interrupts of equal or lower priority wait, so long ISRs hurt response time."
+   },
+   {
+    "question": "A flag is shared between an ISR and main(). Which keyword does it need in C?",
+    "options": [
+     "volatile",
+     "static",
+     "const",
+     "register"
+    ],
+    "answer": 0,
+    "explanation": "volatile tells the compiler to re-read the variable each time, since it can change outside the normal flow."
+   },
+   {
+    "question": "What is interrupt latency?",
+    "options": [
+     "Time from the request to the first ISR instruction",
+     "Time the ISR takes to finish running",
+     "Time between two timer interrupts",
+     "Time needed to save data to flash"
+    ],
+    "answer": 0,
+    "explanation": "Latency covers finishing the current instruction, saving context and fetching the vector."
+   },
+   {
+    "question": "On a Cortex-M, what does the vector table hold?",
+    "options": [
+     "Addresses of the exception handlers",
+     "Saved register values for each task",
+     "The priority of every peripheral",
+     "Source code of the handlers"
+    ],
+    "answer": 0,
+    "explanation": "The processor looks up the handler's address in the table. The first entry is the initial stack pointer."
+   }
+  ],
+  "cards": [
+   {
+    "front": "Polling versus interrupts?",
+    "back": "Polling checks repeatedly and wastes CPU time. An interrupt lets hardware signal the CPU only when needed."
+   },
+   {
+    "front": "What does NVIC stand for?",
+    "back": "Nested Vectored Interrupt Controller. It handles priorities and nesting on Cortex-M."
+   },
+   {
+    "front": "What is a critical section?",
+    "back": "Code that must not be interrupted because it touches shared data."
+   }
+  ]
+ },
+ "RTOS task scheduling": {
+  "quiz": [
+   {
+    "question": "In rate-monotonic scheduling, which task gets the highest priority?",
+    "options": [
+     "The one with the shortest period",
+     "The one with the longest period",
+     "The one with the nearest deadline",
+     "The one with the most work"
+    ],
+    "answer": 0,
+    "explanation": "RMS sets fixed priorities by rate: a shorter period means a higher priority. Nearest deadline describes EDF."
+   },
+   {
+    "question": "What is the highest utilisation at which EDF can meet all deadlines on one processor?",
+    "options": [
+     "100%",
+     "About 69%",
+     "50%",
+     "About 83%"
+    ],
+    "answer": 0,
+    "explanation": "With independent, preemptive periodic tasks whose deadlines equal their periods, EDF works up to U = 1. About 69% is the RMS bound for many tasks."
+   },
+   {
+    "question": "What is priority inversion?",
+    "options": [
+     "A high-priority task waits on a lower one",
+     "A low-priority task never gets to run",
+     "Two tasks swap their priorities",
+     "A task raises its own priority"
+    ],
+    "answer": 0,
+    "explanation": "It happens when a low-priority task holds a resource that a high-priority task needs. Priority inheritance limits it."
+   },
+   {
+    "question": "The RMS utilisation bound for 2 tasks is closest to:",
+    "options": [
+     "0.83",
+     "0.69",
+     "1.00",
+     "0.50"
+    ],
+    "answer": 0,
+    "explanation": "n(2^(1/n) − 1) with n = 2 gives 2(√2 − 1) ≈ 0.828."
+   }
+  ],
+  "cards": [
+   {
+    "front": "RMS versus EDF priorities?",
+    "back": "RMS uses fixed priorities from the period. EDF uses changing priorities from the nearest deadline."
+   },
+   {
+    "front": "RMS utilisation bound for n tasks?",
+    "back": "n(2^(1/n) − 1), which approaches ln 2 ≈ 0.693."
+   },
+   {
+    "front": "Hard versus soft real-time?",
+    "back": "Hard: a missed deadline is a failure. Soft: a late result is still partly useful."
+   }
+  ]
+ },
+ "Normalisation": {
+  "quiz": [
+   {
+    "question": "Second normal form removes which kind of dependency?",
+    "options": [
+     "Partial dependency on part of a key",
+     "Transitive dependency on a non-key",
+     "Multivalued dependency on a key",
+     "Join dependency between tables"
+    ],
+    "answer": 0,
+    "explanation": "2NF means every non-key attribute depends on the whole candidate key. Transitive dependencies are handled by 3NF."
+   },
+   {
+    "question": "A relation is in BCNF when, for every non-trivial X → Y:",
+    "options": [
+     "X is a superkey",
+     "Y is a prime attribute",
+     "X is a single attribute",
+     "Y is a candidate key"
+    ],
+    "answer": 0,
+    "explanation": "BCNF allows only superkeys on the left. 3NF also allows the case where Y is prime."
+   },
+   {
+    "question": "R(A, B, C) has A → B and B → C. The key is A. What is the highest normal form?",
+    "options": [
+     "2NF",
+     "1NF",
+     "3NF",
+     "BCNF"
+    ],
+    "answer": 0,
+    "explanation": "The key is one attribute, so there is no partial dependency. But C depends on A through B, which breaks 3NF."
+   },
+   {
+    "question": "What must every decomposition keep so the original data can be rebuilt?",
+    "options": [
+     "The lossless-join property",
+     "The dependency-preserving property",
+     "The same number of tables",
+     "The same primary key in all tables"
+    ],
+    "answer": 0,
+    "explanation": "Without a lossless join, joining the parts can create rows that never existed. Dependency preservation is useful but not always possible."
+   }
+  ],
+  "cards": [
+   {
+    "front": "What does 3NF rule out?",
+    "back": "Non-key attributes that depend on the key only through another non-key attribute."
+   },
+   {
+    "front": "3NF versus BCNF?",
+    "back": "BCNF needs the left side of every dependency to be a superkey. 3NF also allows a prime attribute on the right."
+   },
+   {
+    "front": "Name three update anomalies.",
+    "back": "Insertion, deletion and modification anomalies."
+   }
+  ]
+ },
+ "Transactions and concurrency": {
+  "quiz": [
+   {
+    "question": "Which ACID property means a transaction happens fully or not at all?",
+    "options": [
+     "Atomicity",
+     "Consistency",
+     "Isolation",
+     "Durability"
+    ],
+    "answer": 0,
+    "explanation": "Atomicity treats all operations as one unit. Durability is about surviving a crash after commit."
+   },
+   {
+    "question": "Two-phase locking guarantees which of these?",
+    "options": [
+     "Conflict serialisability",
+     "Freedom from deadlock",
+     "Freedom from starvation",
+     "Faster execution"
+    ],
+    "answer": 0,
+    "explanation": "2PL orders conflicting operations consistently, but transactions can still deadlock while waiting for locks."
+   },
+   {
+    "question": "T1 reads a value that T2 wrote but has not committed. This is a:",
+    "options": [
+     "Dirty read",
+     "Phantom read",
+     "Lost update",
+     "Repeatable read"
+    ],
+    "answer": 0,
+    "explanation": "If T2 rolls back, T1 has used data that never officially existed."
+   },
+   {
+    "question": "A cycle in the precedence graph means the schedule is:",
+    "options": [
+     "Not conflict serialisable",
+     "Always deadlocked",
+     "Always recoverable",
+     "Conflict serialisable"
+    ],
+    "answer": 0,
+    "explanation": "A cycle means no serial order can satisfy all the conflicts."
+   }
+  ],
+  "cards": [
+   {
+    "front": "The two phases of 2PL?",
+    "back": "Growing (only acquire locks) and shrinking (only release locks)."
+   },
+   {
+    "front": "What does ACID stand for?",
+    "back": "Atomicity, Consistency, Isolation, Durability."
+   },
+   {
+    "front": "What is a phantom read?",
+    "back": "Re-running a query in the same transaction returns new rows that another transaction inserted."
+   }
+  ]
+ },
+ "Bias, variance and regularisation": {
+  "quiz": [
+   {
+    "question": "Training error is low and validation error is high. What is the likely problem?",
+    "options": [
+     "High variance",
+     "High bias",
+     "Too little model capacity",
+     "Too much regularisation"
+    ],
+    "answer": 0,
+    "explanation": "The model fits the training data, noise included, and fails to generalise. That is overfitting."
+   },
+   {
+    "question": "Which penalty tends to push some weights to exactly zero?",
+    "options": [
+     "L1 (lasso)",
+     "L2 (ridge)",
+     "Dropout",
+     "Batch normalisation"
+    ],
+    "answer": 0,
+    "explanation": "The L1 penalty has corners at zero, so the optimum often sits there. L2 only shrinks weights."
+   },
+   {
+    "question": "What does raising the regularisation strength λ usually do?",
+    "options": [
+     "Raises bias and lowers variance",
+     "Lowers bias and raises variance",
+     "Lowers both bias and variance",
+     "Leaves bias and variance the same"
+    ],
+    "answer": 0,
+    "explanation": "A stronger penalty makes the model simpler, trading some fit for stability."
+   },
+   {
+    "question": "Which step helps most when a model underfits?",
+    "options": [
+     "Add useful features or capacity",
+     "Collect much more similar data",
+     "Raise the regularisation strength",
+     "Stop training earlier"
+    ],
+    "answer": 0,
+    "explanation": "Underfitting is high bias. More similar data does not help a model too simple to use it."
+   }
+  ],
+  "cards": [
+   {
+    "front": "Signs of high bias?",
+    "back": "Training and validation error are both high and close together."
+   },
+   {
+    "front": "Signs of high variance?",
+    "back": "Low training error with a large gap to validation error."
+   },
+   {
+    "front": "L1 versus L2 regularisation?",
+    "back": "L1 adds |w| and gives sparse weights. L2 adds w² and shrinks weights smoothly."
+   }
+  ]
+ },
+ "Gradient descent": {
+  "quiz": [
+   {
+    "question": "The loss jumps around and grows each step. What should you try first?",
+    "options": [
+     "Lower the learning rate",
+     "Raise the learning rate",
+     "Train for more epochs",
+     "Remove a feature"
+    ],
+    "answer": 0,
+    "explanation": "Steps that are too big overshoot the minimum and can diverge."
+   },
+   {
+    "question": "How does stochastic gradient descent differ from batch gradient descent?",
+    "options": [
+     "It uses one example or a few per update",
+     "It uses the whole dataset per update",
+     "It never needs a learning rate",
+     "It finds the exact minimum each step"
+    ],
+    "answer": 0,
+    "explanation": "Smaller samples make each step cheap but noisy."
+   },
+   {
+    "question": "Why scale features before gradient descent?",
+    "options": [
+     "The loss surface becomes less stretched",
+     "The model needs fewer parameters",
+     "The labels become balanced",
+     "The gradient becomes exactly zero"
+    ],
+    "answer": 0,
+    "explanation": "Features on very different scales create long narrow valleys, which make gradient descent zigzag."
+   },
+   {
+    "question": "For a convex loss with a suitable learning rate, gradient descent reaches:",
+    "options": [
+     "The global minimum",
+     "A saddle point",
+     "A random local minimum",
+     "The nearest maximum"
+    ],
+    "answer": 0,
+    "explanation": "In a convex function every local minimum is global."
+   }
+  ],
+  "cards": [
+   {
+    "front": "Gradient descent update rule?",
+    "back": "w ← w − η ∇L(w), where η is the learning rate."
+   },
+   {
+    "front": "What does momentum do?",
+    "back": "Builds up past gradients to smooth the path and speed up movement along consistent directions."
+   },
+   {
+    "front": "Batch, mini-batch, stochastic?",
+    "back": "All data, a small group, or a single example for each update."
+   }
+  ]
+ }
+}

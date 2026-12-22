@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Set up{% endblock %}
+{% block bare %}
+<main id="main" class="setup">
+  <section class="cover"><div class="label big"><b>Dogear</b><span><em>Name</em> <i data-echo="name"></i></span><span><em>Subjects</em> <i data-echo="subjects"></i></span></div>
+    <p>A study planner that changes when your week does.</p></section>
+  <section class="wizard">
+    <ol class="wsteps" aria-label="Steps"><li aria-current="step">You</li><li>Subjects</li><li>Free time</li></ol>
+    <form data-step="0" class="stack"><h1>Start your planner</h1><label>Your name<input type="text" name="name" maxlength="80" autocomplete="given-name"></label>
+      <fieldset class="pick"><legend>How long can you focus at once?</legend>{% for m in [25,40,50,75] %}<label><input type="radio" name="max_block" value="{{ m }}" {{ "checked" if m == 50 }}><span>{{ m }} min</span></label>{% endfor %}</fieldset>
+      <div class="row"><button class="btn main">Next</button><button type="button" class="btn" data-demo>Look around with sample data</button></div></form>
+    <form data-step="1" class="stack" hidden><h1>Add your subjects</h1><ul class="list added"></ul>
+      <div class="sheet stack subj"><label>Subject<input type="text" name="subject" maxlength="120"></label><label>Exam date<input type="date" name="exam"></label><div data-box></div><button type="button" class="btn" data-save-subject>{{ icon("plus") }} Save this subject</button></div>
+      <div class="row"><button type="button" class="btn" data-back>Back</button><button class="btn main">Next</button></div></form>
+    <form data-step="2" class="stack" hidden><h1>When can you study?</h1><p class="soft">Only mark time you would really use. Fewer honest hours make a better plan.</p><div class="sheet hours"></div>
+      <div class="row"><button type="button" class="btn" data-back>Back</button><button class="btn main">Make my plan</button></div></form>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/setup.js"></script>{% endblock %}

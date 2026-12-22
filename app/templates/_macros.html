@@ -1,0 +1,2 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% macro meter(now, then=None, label="") %}<div class="meter" role="img" aria-label="{{ label }}">{% if then is not none %}<i class="then" style="width:{{ (then*100)|round }}%"></i>{% endif %}<i style="width:{{ (now*100)|round }}%"></i></div>{% endmacro %}

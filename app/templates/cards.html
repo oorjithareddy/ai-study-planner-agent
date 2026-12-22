@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Flashcards{% endblock %}
+{% block main %}
+<header class="top"><div><h1>Flashcards</h1><p data-left></p></div><a class="btn" href="/practice">{{ icon("arrow-left") }} Practice</a></header>
+<section class="flip-area" aria-live="polite"></section>
+<script type="application/json" id="cards">{{ cards | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/cards.js"></script>{% endblock %}

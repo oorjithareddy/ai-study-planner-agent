@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Plan{% endblock %}
+{% block main %}
+<header class="top">
+  <div><h1>{{ monday.day }} {{ monday.strftime("%B") }} to {{ grid[6].day.day }} {{ grid[6].day.strftime("%B") }}</h1>
+    <p>{{ length(minutes) }} of study this week. Sessions you move stay put when the agent replans.</p></div>
+  <div class="row">
+    <a class="icon-btn" href="?week={{ before }}" aria-label="Previous week">{{ icon("arrow-left") }}</a><a class="btn" href="/plan">This week</a><a class="icon-btn" href="?week={{ after }}" aria-label="Next week">{{ icon("arrow-right") }}</a>
+    <a class="btn" href="/calendar.ics">{{ icon("download") }} Export</a>
+    <button class="btn main" data-replan="You asked for a new plan">{{ icon("sparkles") }} Replan</button></div>
+</header>
+<div class="legend keys">{% for s in subjects %}<span class="c-{{ s.color }}"><span class="swatch"></span> {{ s.name }}</span>{% endfor %}<span><i style="background:var(--paper);border:1px solid var(--line)"></i>Time you set aside</span></div>
+<div class="week" style="--hours:{{ last - first }}" data-first="{{ first }}" data-last="{{ last }}">
+  <div class="week-times" aria-hidden="true">{% for h in range(first, last) %}<span>{{ clock(h*60) | replace(":00","") }}</span>{% endfor %}</div>
+  {% for g in grid %}
+  <section class="day {{ 'is-today' if g.day == today else 'is-past' if g.day < today and monday <= today <= grid[6].day }}" data-day="{{ g.day }}" aria-label="{{ g.day.strftime('%A %d %B') }}">
+    <h2>{{ g.day.strftime("%a") }} <span>{{ g.day.day }}</span></h2>
+    {% for s in g.exams %}<p class="exam-flag c-{{ s.color }}">{{ s.name }} exam</p>{% endfor %}
+    <div class="col">
+      {% for w in g.free %}<i class="free" style="--s:{{ w.start - first*60 }};--m:{{ w.end - w.start }}"></i>{% endfor %}
+      {% if g.day == today and first*60 < now < last*60 %}<i class="now" style="--s:{{ now - first*60 }}"></i>{% endif %}
+      {% for b in g.blocks %}
+      <button class="blk c-{{ b.topic.subject.color }} {{ b.status }}" style="--s:{{ b.start - first*60 }};--m:{{ b.minutes }}" data-id="{{ b.id }}" data-start="{{ b.start }}" data-minutes="{{ b.minutes }}" data-status="{{ b.status }}"
+        data-topic="{{ b.topic.name }}" data-subject="{{ b.topic.subject.name }}" data-kind="{{ b.kind }}" data-why="{{ why(b) | join(' ') }}" aria-label="{{ b.topic.name }}, {{ clock(b.start) }}, {{ b.minutes }} minutes, {{ b.status }}">
+        {% if b.kind == "review" %}<i class="ear"></i>{% endif %}<b>{{ b.topic.name }}</b><span>{{ clock(b.start) }}</span>{% if b.pinned and b.status == "planned" %}{{ icon("pin") }}{% endif %}</button>
+      {% endfor %}
+      {% if not g.blocks %}<p class="none soft small">No sessions</p>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<section style="margin-top:36px"><h2>Earlier plans</h2>
+  <ul class="list hist">{% for p in history %}<li><button class="hist-row" data-review="{{ p.id }}"><b>{{ p.trigger }}</b><span class="soft">{{ day_name(p.created_at.date()) }}, {{ p.created_at.strftime("%I:%M %p").lstrip("0") | lower }}</span>
+    <span>{{ {"active":"In use","archived":"Replaced","declined":"Not used"}[p.status] }}</span></button></li>{% endfor %}</ul></section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/plan.js"></script>{% endblock %}

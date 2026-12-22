@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% from "_macros.html" import icon, meter %}
+{% block title %}Today{% endblock %}
+{% block main %}
+<header class="top">
+  <div><h1>{{ hello }}{% if me.name %}, {{ me.name }}{% endif %}</h1>
+    <p>{% if current %}{% if current.start <= now %}{{ current.topic.name }} is on now, until {{ clock(current.end) }}.{% else %}Next is {{ current.topic.name }} at {{ clock(current.start) }}.{% endif %}
+      {% elif blocks %}Nothing left for today.{% else %}Nothing is planned today.{% endif %}{% if streak > 1 %} You have studied {{ streak }} days in a row.{% endif %}</p></div>
+  <div class="row"><button class="btn" data-replan="You asked for a new plan">{{ icon("sparkles") }} Replan</button>
+    {% if current %}<a class="btn main" href="/focus/{{ current.id }}">{{ icon("play") }} Start session</a>{% endif %}</div>
+</header>
+<div class="two">
+  <section class="diary" aria-label="Today's sessions">
+    <div class="diary-date"><b>{{ today.day }}</b><span>{{ today.strftime("%A") }}<br>{{ today.strftime("%B %Y") }}</span>
+      <span class="diary-sum">{{ length(blocks | selectattr("status","equalto","done") | sum(attribute="actual_minutes")) }} done<br>{{ length(blocks | selectattr("status","equalto","planned") | sum(attribute="minutes")) }} to go</span></div>
+    {% if not blocks %}<div class="empty"><p>No sessions today. Take the day off, or replan if you have time to study.</p></div>{% endif %}
+    {% for row in gaps if blocks %}
+    <div class="hour {{ 'gap' if row.gap }}">
+      <time>{{ clock(row.hour * 60) | replace(":00", "") }}</time>
+      <div class="slot">
+        {% if row.gap %}<span class="soft">Free until {{ clock(row.until * 60) | replace(":00", "") }}</span>{% endif %}
+        {% for b in row.blocks %}
+        <article class="mark c-{{ b.topic.subject.color }} {{ b.status }} {{ 'is-now' if current and b.id == current.id and b.start <= now }}" data-block="{{ b.id }}">
+          {% if b.kind == "review" %}<i class="ear" title="Due for review"></i>{% endif %}
+          <div class="mark-main">
+            <h3>{{ b.topic.name }}</h3>
+            <p>{{ clock(b.start) }}, {{ b.actual_minutes if b.status == "done" else b.minutes }} min{{ " review" if b.kind == "review" }}. {{ b.topic.subject.name }}</p>
+          </div>
+          {% if b.status == "planned" %}
+          <div class="mark-acts"><button class="icon-btn" data-done aria-label="Mark {{ b.topic.name }} as done" title="Mark as done">{{ icon("check") }}</button>
+            <a class="icon-btn" href="/focus/{{ b.id }}" aria-label="Start {{ b.topic.name }}" title="Start">{{ icon("play") }}</a></div>
+          <details><summary>Why now?</summary><p>{{ why(b) | join(" ") }}</p><button class="btn plain" data-skip>Skip this session</button></details>
+          {% elif b.status == "done" %}<span class="state">{{ icon("check") }} Done</span>
+          {% else %}<span class="state">Missed</span>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <aside class="stack side">
+    {% set note = waiting.note if waiting else active.note if active %}{% if note %}<section class="slip"><p class="hand">{{ note }}</p>
+      <a href="/agent">See how it decided</a></section>{% endif %}
+    {% if missed %}<section><div class="row between"><h2>Missed lately</h2></div>
+      <ul class="list">{% for b in missed[-3:]|reverse %}<li class="line c-{{ b.topic.subject.color }}"><span class="swatch"></span><span>{{ b.topic.name }}</span><span class="soft small">{{ day_name(b.day) }}</span></li>{% endfor %}</ul>
+      {% if not waiting %}<button class="btn" data-replan="Fit in what I missed">Fit these in again</button>{% endif %}</section>{% endif %}
+    <section><h2>Exams</h2><ul class="list">
+      {% for e in exams %}<li class="exam c-{{ e.s.color }}"><a href="/subjects/{{ e.s.id }}"><span class="swatch"></span> {{ e.s.name }}</a><span class="num">{{ e.days }} days</span>
+        {{ meter(e.now, e.then, "%d%% ready now, %d%% expected on exam day" | format(e.now*100, e.then*100)) }}
+        <small class="soft">{{ (e.now*100)|round|int }}% ready now, {{ (e.then*100)|round|int }}% if you follow the plan</small></li>{% endfor %}</ul></section>
+    {% if review or due %}<section><h2>Due for a quick look</h2><ul class="list">
+      {% if due %}<li class="line"><span class="swatch" style="background:var(--pen)"></span><a href="/cards">{{ due }} flashcards</a></li>{% endif %}
+      {% for t in review %}<li class="line c-{{ t.subject.color }}"><span class="swatch"></span><a href="/subjects/{{ t.subject_id }}">{{ t.name }}</a><span class="soft small">last studied {{ day_name(t.last_studied) }}</span></li>{% endfor %}</ul></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/today.js"></script>{% endblock %}

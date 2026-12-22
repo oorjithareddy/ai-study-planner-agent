@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}Coach{% endblock %}
+{% block main %}
+<div class="coach-page" data-ask="{{ ask }}">
+  <header class="top"><div><h1>Coach</h1><p>It can read your plan, change it and remember how you work.</p></div>
+    {% if messages %}<button class="btn" data-clear>Clear chat</button>{% endif %}</header>
+  <div class="thread" aria-live="polite">
+    {% for m in messages %}
+    <article class="msg {{ m.role }}">
+      {% if m.steps %}<details class="trace"><summary>{{ icon("workflow") }} {{ m.steps | map(attribute="title") | join(", ") }}</summary><ol class="steps">{% for s in m.steps %}<li>{{ icon("check") }}<b>{{ s.title }}</b><time class="num">{{ s.ms }} ms</time><small>{{ s.detail }}</small></li>{% endfor %}</ol></details>{% endif %}
+      <div class="bubble">{{ m.content }}</div>
+      {% if m.plan_id %}<button class="btn" data-review="{{ m.plan_id }}">{{ "Review the new plan" if waiting and waiting.id == m.plan_id else "See what changed" }}</button>{% endif %}
+    </article>{% endfor %}
+    {% if not messages %}<div class="starters"><h2>Try one of these</h2>
+      {% for q in ["What should I study today?", "I can't study after 9pm on weekdays", "Why is my next session there?", "How am I doing in each subject?"] %}<button class="starter">{{ q }}</button>{% endfor %}</div>{% endif %}
+  </div>
+  <form class="ask"><label class="sr" for="say">Message</label><textarea id="say" rows="1" maxlength="2000" placeholder="Ask, or say what changed" required></textarea><button class="btn main" aria-label="Send">{{ icon("send") }}</button></form>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/coach.js"></script>{% endblock %}

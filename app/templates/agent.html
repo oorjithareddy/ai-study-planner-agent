@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import icon %}
+{% block title %}How it decides{% endblock %}
+{% block main %}
+<header class="top"><div><h1>How it decides</h1><p>Every plan goes through these steps. Pick a step to see what happened in this run.</p></div>
+  <button class="btn main" data-replan="You asked for a new plan">{{ icon("sparkles") }} Run it now</button></header>
+<section class="sheet graph-sheet">
+  <div class="scroll"><svg class="graph" viewBox="0 0 1080 300" role="group" aria-label="The planning agent's steps"></svg></div>
+  <div class="node-info" aria-live="polite"></div>
+</section>
+<script type="application/json" id="run">{{ (chosen.steps if chosen and chosen.graph == "planner" else []) | tojson }}</script>
+<section style="margin-top:32px"><h2>Recent runs</h2><div class="scroll"><table><thead><tr><th>Started by</th><th>Agent</th><th>Result</th><th>Used</th><th class="n">Time</th><th>When</th></tr></thead><tbody>
+  {% for r in runs %}<tr {% if chosen and r.id == chosen.id %}class="on"{% endif %}><td>{% if r.graph == "planner" %}<a href="?run={{ r.id }}">{{ r.trigger | truncate(60) }}</a>{% else %}{{ r.trigger | truncate(60) }}{% endif %}</td><td>{{ "Planner" if r.graph == "planner" else "Coach" }}</td><td>{{ r.outcome | truncate(70) }}</td><td>{{ "Built-in rules" if r.model == "rules" else r.model }}</td><td class="n">{{ r.ms }} ms</td><td>{{ day_name(r.created_at.date()) }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/agent.js"></script>{% endblock %}
