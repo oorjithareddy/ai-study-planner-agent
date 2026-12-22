@@ -1,6 +1,6 @@
 """The LangGraph agents, with rules and with a stand-in for Gemini."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from langchain_core.messages import AIMessage
@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from app.agent import coach_graph, llm, planner_graph, rules
 from app.db import Session
 from app.models import Block, Plan
-from app.services import store
+from app.services import demo, store
 
 
 def steps(events):
@@ -25,6 +25,21 @@ def test_plan_waits_for_approval_then_applies(full):
     assert store.active_plan().id == plan.id and before.isdisjoint(b.id for b in after)
     for a, b in zip(after, after[1:]):
         assert a.day != b.day or a.end <= b.start
+
+
+@pytest.mark.parametrize("day, hour, minute", [(14, 0, 5), (15, 6, 45), (16, 18, 0), (18, 21, 15), (19, 10, 30), (20, 23, 55)])
+def test_replanning_is_safe_at_any_time_of_day(app, clock, client, day, hour, minute):
+    clock.move_to(datetime(2026, 9, day, hour, minute).astimezone())
+    demo.load()
+    running = [b for b in store.blocks(date.today(), date.today(), ("planned",)) if b.start <= store.now_minutes()]
+    store.apply_plan(store.proposed_plan())
+    Session.commit()
+    after = store.blocks(date.today(), statuses=("planned",))
+    assert all(b in after for b in running)  # a session that has started is left alone
+    for a, b in zip(after, after[1:]):
+        assert a.day != b.day or a.end <= b.start
+    for path in ("/", "/plan", "/progress", "/agent"):
+        assert client.get(path).status_code == 200
 
 
 def test_no_change_needed_stops_early(full):
